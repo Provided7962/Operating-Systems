@@ -27,3 +27,16 @@ do
 done
 
 echo "`expr "$totalEntries" / 28`" > log.txt
+
+# Max
+maxDay=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' ' | head -n 1 | cut -d ' ' -f 3`
+maxCount=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' ' | head -n 1 | cut -d ' ' -f 2`
+
+echo "$maxDay - $maxCount" >> log.txt
+
+# Min
+minDay=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -n | tr -s ' ' | head -n 1 | cut -d ' ' -f 3`
+minCount=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -n | tr -s ' ' | head -n 1 | cut -d ' ' -f 2`
+
+
+echo "$minDay - $minCount" >> log.txt

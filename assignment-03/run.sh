@@ -2,7 +2,8 @@
 
 # Checking  the numbers of the parameters
 if [ $# -ne 1 ]; then
-    echo "Error: At least one parameter is required!" >&2
+    echo "Error: Exactly one parameter is required!" >&2
+    echo "Usage: ./run.sh <directory>" >&2
     exit 1;
 fi
 
@@ -14,29 +15,60 @@ if [ ! -d "$1" ]; then
 fi
 
 # Checking if the directory is readable
-if [ ! -r "$1" ]; then
+if [ ! -r "$1" ] || [ ! -x "$1" ]; then
     echo "Error: The directory is not readable!" >&2
+    echo "Usage: ./run.sh <directory>" >&2
     exit 1;
+fi
+
+dailyLogs=""
+for file in `ls "$1"/syslog* | grep -v '\.gz$'`
+do
+    if [ -f "$file" ]; then
+        dailyLogs="$dailyLogs
+`grep -E "^Feb" "$file" | grep -i 'kernel'`"
+    fi
+done
+
+dailyData=`echo "$dailyLogs" | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' '`
+
+echo "" > log.txt
+
+if [ -z "$dailyData" ]; then
+    exit 0
 fi
 
 # Counting average
 totalEntries=0
-for i in `grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | tr -s ' ' | cut -d ' ' -f 2`
+position=0
+firstRun="false"
+maxCount=0
+maxDay=0
+minCount=0
+minDay=0
+for i in $dailyData
 do
-    totalEntries=`expr "$totalEntries" + "$i"`
+    # Distinguish between days and counts
+    if [ "$position" -eq 0 ]; then
+        count="$i"
+        position=1
+        totalEntries=`expr "$totalEntries" + "$count"`
+    else
+        day="$i"
+        position=0
+
+        if [ "$firstRun" == "false" ]; then
+            maxCount="$count"
+            maxDay="$day"
+        else
+            minDay="$day"
+            minCount="$count"
+        fi
+
+        firstRun="true"
+    fi
 done
 
 echo "`expr "$totalEntries" / 28`" > log.txt
-
-# Max
-maxDay=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' ' | head -n 1 | cut -d ' ' -f 3`
-maxCount=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' ' | head -n 1 | cut -d ' ' -f 2`
-
-echo "$maxDay - $maxCount" >> log.txt
-
-# Min
-minDay=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -n | tr -s ' ' | head -n 1 | cut -d ' ' -f 3`
-minCount=`grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -n | tr -s ' ' | head -n 1 | cut -d ' ' -f 2`
-
-
 echo "$minDay - $minCount" >> log.txt
+echo "$maxDay - $maxCount" >> log.txt

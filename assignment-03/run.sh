@@ -22,17 +22,17 @@ if [ ! -r "$1" ] || [ ! -x "$1" ]; then
 fi
 
 dailyLogs=""
-for file in `ls "$1"/syslog* | grep -v '\.gz$'`
+for file in `ls "$1"/syslog* 2>/dev/null | grep -v '\.gz$'`
 do
     if [ -f "$file" ]; then
         dailyLogs="$dailyLogs
-`grep -E "^Feb" "$file" | grep -i 'kernel'`"
+`grep -E "^Feb" "$file" | grep -i 'kernel:'`"
     fi
 done
 
 dailyData=`echo "$dailyLogs" | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | sort -nr | tr -s ' '`
 
-echo "" > log.txt
+> log.txt
 
 if [ -z "$dailyData" ]; then
     exit 0

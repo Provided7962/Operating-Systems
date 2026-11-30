@@ -1,0 +1,42 @@
+Harmadik beadandó feladat helye
+
+Írjon bash scriptet, amely megállapítja, hogy a paraméterül kapott könyvtárban a syslog típusú fájlokban átlagosan napi hány kernel bejegyzést tartalmaz Február hónapban. Eredményül megadja az összes fájlra nézve a legtöbb és a legkevesebb bejegyzéssel rendelkező napokat és a bejegyzések számát! 
+
+Február 28 napos. Az átlagnál azokat a napokat is számoljuk amikor nem volt bejegyzés. (Minden napra adjuk meg a kernel bejegyzések számát és ezt átlagoljuk.)
+
+Ezután, maximumkeresés segítségével adja meg a legtöbb és a legkevesebb bejegyzéssel rendelkező napot, és a napokhoz tartozó bejegyzések számát. 
+(Ebben az esetben a bejegyzéssel rendelkező napokat vizsgáljuk csak!)
+
+Egy minta syslog kernel bejegyzés igy néz ki:
+Feb 17 13:14:38 ipari1 kernel: [ 0.000000] Initializing cgroup subsys cpuset
+
+Az első két mező tartalmazza a dátumot. Egy kernel bejegyzés mindig tartalmazza a "kernel:" mintát. Az eredmények egész számok (az átlag egész része elég), ezeket írja ki a log.txt fájlba.
+
+A program ellenőrizze hogy pontosan 1 paramétert kapott-e, könyvtár-e és hogy olvasható-e a könyvtár. Ha nem megfelelő a paraméterek száma, típusa, jogosultsága, írjon ki rövid ismertetőt a használatról és lépjen ki.
+
+A feladat során használják ki, hogy a grep tud több fájlon is dolgozni. Nézzék meg a grep manualját.
+
+A feladat megoldása során minden tanult segédprogramokat használhat, ezen túl szükség esetén használjon vezérlési szerkezeteket, változókat, csővezetéket, csatorna átirányítást, parancsbehelyettesítést, parancslistát.
+
+$() utasításvégrehajtás nem engedélyezett, gyakorlaton nem használjuk.
+
+A program paraméterei:
+1. Pozicionális paraméter: könyvtárnév
+
+A program kimenete a képernyőn:
+(Nincs képernyőre kiírás a feladatban!)
+
+A program kimenete a log.txt-ben (csak ebben a sorrendben érvényes!):
+összes fájlt tekintve az átlagos napi bejegyzések száma
+A legkevesebb bejegyzést tartalmazó nap - bejegyzések száma
+A legtöbb bejegyzést tartalmazó nap - bejegyzések száma
+
+Minta futtatás:
+./run.sh /home/public/log
+
+Minta log.txt tartalma:
+199
+3 - 11
+20 - 9999
+
+A minta a kinézetet és a használatot mutatja be, valós adatot NEM tartalmaz!

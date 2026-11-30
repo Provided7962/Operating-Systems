@@ -20,7 +20,10 @@ if [ ! -r "$1" ]; then
 fi
 
 # Counting average
-for i in `grep -E "^Feb" ./* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | tr -s ' ' | cut -d ' ' -f 2`
+totalEntries=0
+for i in `grep -E "^Feb" "$1"/* | grep -i 'kernel' | tr -s ' ' | cut -d ' ' -f 2 | sort -n | uniq -c | tr -s ' ' | cut -d ' ' -f 2`
 do
-    echo "$i";
+    totalEntries=`expr "$totalEntries" + "$i"`
 done
+
+echo "`expr "$totalEntries" / 28`" > log.txt
